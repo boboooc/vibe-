@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#140d22">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="NoxPad">
+  <meta name="description" content="NoxPad — офлайн-саундпад с 20+ встроенными звуками, изменением голоса и гибкими настройками.">
   <title>NoxPad</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -29,7 +32,7 @@
         <button class="icon-btn" id="installBtn" type="button" aria-label="Установить приложение" title="Установить" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10m0 0 4-4m-4 4-4-4M5 17v1a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <div class="status" id="statusText">Готово</div>
+        <div class="status" id="statusText">Загрузка…</div>
       </div>
     </header>
 
@@ -49,12 +52,12 @@
     </nav>
 
     <main class="content">
-      <!-- TAB: SOUNDS -->
+      <!-- ============ TAB: SOUNDS ============ -->
       <section class="tab-panel active" id="tab-sounds" role="tabpanel">
         <section class="hero card">
           <p class="eyebrow">Саундпад</p>
           <h1>Твои звуки.<br>Один тап.</h1>
-          <p class="hero-text">Добавляй свои звуки, запускай их мгновенно и управляй громкостью. Звуки сохраняются в браузере на этом устройстве.</p>
+          <p class="hero-text">20+ встроенных звуков работают офлайн сразу из коробки, а свои mp3/wav/ogg сохраняются на устройстве в IndexedDB. Добавляй, назначай горячие клавиши и запускай мгновенно.</p>
           <div class="hero-actions">
             <label class="btn btn-primary" for="fileInput">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4M4 20h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -71,107 +74,328 @@
         <section class="controls card">
           <div class="control-row">
             <div class="control-label">
-              <span>Громкость</span>
+              <span>Общая громкость</span>
               <span id="volumeValue">80%</span>
             </div>
             <input id="volumeRange" class="volume-range" type="range" min="0" max="100" value="80" aria-label="Громкость">
           </div>
         </section>
 
+        <section class="filters">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input id="searchInput" type="search" placeholder="Поиск звуков…" aria-label="Поиск звуков">
+          </div>
+          <div class="chips" id="catChips" role="tablist" aria-label="Категории">
+            <button class="chip active" data-cat="all" type="button">Все</button>
+            <button class="chip" data-cat="memes" type="button">Мемы</button>
+            <button class="chip" data-cat="effects" type="button">Эффекты</button>
+            <button class="chip" data-cat="ui" type="button">UI</button>
+            <button class="chip" data-cat="user" type="button">Мои</button>
+          </div>
+        </section>
+
         <section class="pads-section">
           <div class="section-head">
             <h2>Пады</h2>
-            <span class="section-count" id="padCount">0</span>
+            <div class="section-tools">
+              <span class="section-count" id="padCount">0</span>
+              <button class="btn btn-ghost btn-small" id="resetBuiltinsBtn" type="button" title="Вернуть все встроенные звуки">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Сбросить дефолтные
+              </button>
+            </div>
           </div>
           <div class="pads-grid" id="padsGrid" aria-live="polite"></div>
         </section>
       </section>
 
-      <!-- TAB: VOICE -->
+      <!-- ============ TAB: VOICE ============ -->
       <section class="tab-panel" id="tab-voice" role="tabpanel" hidden>
         <section class="card panel-card">
           <p class="eyebrow">Изменение голоса</p>
           <h2 class="panel-title">Голосовые эффекты</h2>
-          <p class="panel-text">Здесь будут настройки изменения голоса. Пока это заготовка — скажи, какие эффекты и параметры нужны, и я подключу их.</p>
+          <p class="panel-text">Выбери микрофон, включи обработку и настрой эффекты в реальном времени. Для прослушивания себя включи «Монитор» (обязательно в наушниках, иначе будет эхо).</p>
 
           <div class="settings-list">
             <div class="setting-card">
               <div class="setting-row">
                 <div>
-                  <div class="setting-name">Пресет голоса</div>
-                  <div class="setting-desc">Выбор готового эффекта</div>
+                  <div class="setting-name">Микрофон (устройство ввода)</div>
+                  <div class="setting-desc">Какой микрофон обрабатывать</div>
                 </div>
-                <span class="setting-pill">Скоро</span>
+                <select id="micDeviceSelect" class="mini-select"></select>
               </div>
             </div>
+
             <div class="setting-card">
               <div class="setting-row">
                 <div>
-                  <div class="setting-name">Тон / Pitch</div>
-                  <div class="setting-desc">Сделать голос выше или ниже</div>
+                  <div class="setting-name">Обработка микрофона</div>
+                  <div class="setting-desc">Включить цепочку эффектов</div>
                 </div>
-                <span class="setting-pill">Скоро</span>
+                <label class="toggle"><input type="checkbox" id="voiceToggle"><span class="toggle-ui"></span></label>
               </div>
-              <input type="range" min="-12" max="12" value="0" class="volume-range" disabled>
+              <div class="meter"><span id="micLevel"></span></div>
+              <div class="setting-desc" id="voiceHint">Микрофон выключен.</div>
             </div>
+
             <div class="setting-card">
               <div class="setting-row">
                 <div>
-                  <div class="setting-name">Реверб / Эхо</div>
-                  <div class="setting-desc">Добавить пространство и хвост</div>
+                  <div class="setting-name">Пресет</div>
+                  <div class="setting-desc">Готовый набор эффектов</div>
                 </div>
-                <span class="setting-pill">Скоро</span>
+                <select id="voicePresetSelect" class="mini-select">
+                  <option value="clean">Чистый</option>
+                  <option value="deep">Низкий</option>
+                  <option value="robot">Робот</option>
+                  <option value="radio">Рация</option>
+                  <option value="alien">Пришелец</option>
+                  <option value="cave">Пещера</option>
+                </select>
               </div>
-              <input type="range" min="0" max="100" value="20" class="volume-range" disabled>
             </div>
+
             <div class="setting-card">
               <div class="setting-row">
                 <div>
-                  <div class="setting-name">Микрофон</div>
-                  <div class="setting-desc">Вход для изменения голоса в реальном времени</div>
+                  <div class="setting-name">Монитор</div>
+                  <div class="setting-desc">Слушать обработанный голос (наушники!)</div>
                 </div>
-                <span class="setting-pill">Скоро</span>
+                <label class="toggle"><input type="checkbox" id="monitorToggle"><span class="toggle-ui"></span></label>
               </div>
+            </div>
+
+            <div class="setting-card">
+              <div class="setting-row"><div class="setting-name">Громкость входа</div><span class="setting-pill" id="voiceGainLabel">100%</span></div>
+              <input id="voiceGain" type="range" min="0" max="200" value="100" class="volume-range">
+            </div>
+            <div class="setting-card">
+              <div class="setting-row"><div class="setting-name">Тон / Питч</div><span class="setting-pill" id="voicePitchLabel">0</span></div>
+              <div class="setting-desc">Модуляция голоса (хорус-детюн), −12…+12</div>
+              <input id="voicePitch" type="range" min="-12" max="12" value="0" class="volume-range">
+            </div>
+            <div class="setting-card">
+              <div class="setting-row"><div class="setting-name">Эхо</div><span class="setting-pill" id="voiceEchoLabel">15%</span></div>
+              <input id="voiceEcho" type="range" min="0" max="100" value="15" class="volume-range">
+            </div>
+            <div class="setting-card">
+              <div class="setting-row"><div class="setting-name">Реверберация</div><span class="setting-pill" id="voiceReverbLabel">20%</span></div>
+              <input id="voiceReverb" type="range" min="0" max="100" value="20" class="volume-range">
+            </div>
+            <div class="setting-card">
+              <div class="setting-row"><div class="setting-name">Дисторшн / Хрип</div><span class="setting-pill" id="voiceDistortionLabel">0%</span></div>
+              <input id="voiceDistortion" type="range" min="0" max="100" value="0" class="volume-range">
             </div>
           </div>
         </section>
       </section>
 
-      <!-- TAB: SETTINGS -->
+      <!-- ============ TAB: SETTINGS ============ -->
       <section class="tab-panel" id="tab-settings" role="tabpanel" hidden>
         <section class="card panel-card">
           <p class="eyebrow">Настройки</p>
-          <h2 class="panel-title">Параметры приложения</h2>
-          <p class="panel-text">Общие настройки NoxPad. Здесь можно будет настроить поведение саундпада.</p>
+          <h2 class="panel-title">Центр управления</h2>
+          <p class="panel-text">Устройства вывода, поведение воспроизведения, горячие клавиши, внешний вид и бэкапы — всё в одном месте.</p>
+        </section>
 
+        <section class="card panel-card">
+          <h3 class="group-title"><span class="dot"></span>Устройство вывода звука</h3>
+          <div class="setting-card">
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">Куда играть звук</div>
+                <div class="setting-desc">Например, виртуальный кабель (VB-Cable / Voicemeeter) для Discord и стримов</div>
+              </div>
+              <select id="outputDeviceSelect" class="mini-select"></select>
+            </div>
+            <div class="setting-desc" id="outputHint">Проверяем доступные устройства…</div>
+            <button class="btn btn-ghost btn-small" id="testOutputBtn" type="button">Проверить сигнал</button>
+          </div>
+        </section>
+
+        <section class="card panel-card">
+          <h3 class="group-title"><span class="dot"></span>Поведение воспроизведения</h3>
           <div class="settings-list">
             <div class="setting-card">
               <div class="setting-row">
                 <div>
+                  <div class="setting-name">Наложение звуков (полифония)</div>
+                  <div class="setting-desc">Вкл — звуки играют вместе, выкл — новый пад обрывает предыдущий</div>
+                </div>
+                <label class="toggle"><input type="checkbox" id="polyphonyToggle" checked><span class="toggle-ui"></span></label>
+              </div>
+            </div>
+            <div class="setting-card">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Затухание при «Стоп всё»</div>
+                  <div class="setting-desc">Плавное затухание вместо резкого обрыва</div>
+                </div>
+                <select id="fadeOutSelect" class="mini-select">
+                  <option value="0">Мгновенно</option>
+                  <option value="300">300 мс</option>
+                  <option value="1000">1000 мс</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-card">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Лимитер / нормализация</div>
+                  <div class="setting-desc">Компрессор защищает уши от слишком громких мемов</div>
+                </div>
+                <label class="toggle"><input type="checkbox" id="limiterToggle" checked><span class="toggle-ui"></span></label>
+              </div>
+            </div>
+            <div class="setting-card">
+              <div class="setting-row">
+                <div>
                   <div class="setting-name">Громкость по умолчанию</div>
-                  <div class="setting-desc">Используется при запуске</div>
+                  <div class="setting-desc">Применяется при запуске</div>
                 </div>
                 <span class="setting-pill" id="defaultVolumeLabel">80%</span>
               </div>
               <input id="defaultVolumeRange" type="range" min="0" max="100" value="80" class="volume-range">
             </div>
+          </div>
+        </section>
+
+        <section class="card panel-card">
+          <h3 class="group-title"><span class="dot"></span>Горячие клавиши</h3>
+          <div class="settings-list">
             <div class="setting-card">
               <div class="setting-row">
                 <div>
-                  <div class="setting-name">Останавливать другие звуки</div>
-                  <div class="setting-desc">При нажатии нового пада</div>
+                  <div class="setting-name">Бинды с клавиатуры</div>
+                  <div class="setting-desc">Запуск падов цифрами и буквами</div>
                 </div>
-                <label class="toggle">
-                  <input type="checkbox" id="stopOthersToggle" checked>
-                  <span class="toggle-ui"></span>
-                </label>
+                <label class="toggle"><input type="checkbox" id="hotkeysToggle" checked><span class="toggle-ui"></span></label>
               </div>
             </div>
             <div class="setting-card">
               <div class="setting-row">
                 <div>
+                  <div class="setting-name">Клавиша «Стоп всё»</div>
+                  <div class="setting-desc">Глобальная остановка всех звуков</div>
+                </div>
+                <select id="stopAllKeySelect" class="mini-select">
+                  <option value="Escape">Escape</option>
+                  <option value="Space">Пробел</option>
+                  <option value="Backspace">Backspace</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-card">
+              <div class="setting-name" style="margin-bottom:10px;">Назначить клавишу на пад</div>
+              <div id="hotkeyList" class="hotkey-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card panel-card">
+          <h3 class="group-title"><span class="dot"></span>Внешний вид и сетка</h3>
+          <div class="settings-list">
+            <div class="setting-card">
+              <div class="setting-name" style="margin-bottom:10px;">Размер сетки падов</div>
+              <div class="segmented" id="gridSizeGroup">
+                <button data-size="compact" type="button">Компактная</button>
+                <button data-size="standard" type="button">Стандарт</button>
+                <button data-size="large" type="button">Крупная</button>
+              </div>
+            </div>
+            <div class="setting-card">
+              <div class="setting-name" style="margin-bottom:10px;">Акцентный неон</div>
+              <div class="swatches" id="accentGroup">
+                <button data-accent="violet" type="button" style="--sw:#8b5cf6" aria-label="Фиолетовый"></button>
+                <button data-accent="cyber" type="button" style="--sw:#ff3d9a" aria-label="Киберпанк-розовый"></button>
+                <button data-accent="emerald" type="button" style="--sw:#10b981" aria-label="Изумрудный"></button>
+                <button data-accent="blue" type="button" style="--sw:#3b82f6" aria-label="Синий"></button>
+                <button data-accent="amber" type="button" style="--sw:#f59e0b" aria-label="Янтарный"></button>
+              </div>
+            </div>
+            <div class="setting-card">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Визуализатор звуковой волны</div>
+                  <div class="setting-desc">Показывать осциллограмму на активном паде</div>
+                </div>
+                <label class="toggle"><input type="checkbox" id="visualizerToggle" checked><span class="toggle-ui"></span></label>
+              </div>
+            </div>
+            <div class="setting-card">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Показывать скрытые звуки</div>
+                  <div class="setting-desc">Скрытые встроенные пады снова видны в списке</div>
+                </div>
+                <label class="toggle"><input type="checkbox" id="showHiddenToggle"><span class="toggle-ui"></span></label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card panel-card">
+          <h3 class="group-title"><span class="dot"></span>Управление данными и бэкапы</h3>
+          <div class="settings-list">
+            <div class="setting-card">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Экспорт пака (.json)</div>
+                  <div class="setting-desc">Все твои звуки + настройки в одном файле (аудио в Base64)</div>
+                </div>
+                <button class="btn btn-ghost btn-small" id="exportPackBtn" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Экспорт
+                </button>
+              </div>
+            </div>
+            <div class="setting-card">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Импорт пака от друга</div>
+                  <div class="setting-desc">Загрузить .json: объединить или заменить</div>
+                </div>
+                <select id="importModeSelect" class="mini-select">
+                  <option value="merge">Объединить</option>
+                  <option value="replace">Заменить</option>
+                </select>
+              </div>
+              <button class="btn btn-ghost btn-small" id="importPackBtn" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V10m0 0 4 4m-4-4-4 4M5 4h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Импорт
+              </button>
+              <input id="importPackInput" type="file" accept="application/json,.json" hidden>
+            </div>
+            <div class="setting-card">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Занятое место</div>
+                  <div class="setting-desc" id="storageUsage">Считаем…</div>
+                </div>
+              </div>
+            </div>
+            <div class="setting-card">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Очистить пользовательские данные</div>
+                  <div class="setting-desc">Удаляет свои звуки и настройки (встроенные вернутся)</div>
+                </div>
+                <button class="btn btn-danger btn-small" id="clearDataBtn" type="button">Очистить</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card panel-card">
+          <h3 class="group-title"><span class="dot"></span>Приложение</h3>
+          <div class="settings-list">
+            <div class="setting-card">
+              <div class="setting-row">
+                <div>
                   <div class="setting-name">Установить приложение</div>
-                  <div class="setting-desc">PWA / на экран Домой</div>
+                  <div class="setting-desc">PWA / на экран «Домой», работает офлайн</div>
                 </div>
                 <button class="btn btn-ghost btn-small" id="installBtnSettings" type="button">Установить</button>
               </div>
@@ -180,7 +404,7 @@
               <div class="setting-row">
                 <div>
                   <div class="setting-name">О NoxPad</div>
-                  <div class="setting-desc">Веб-саундпад. Звуки сохраняются локально в браузере.</div>
+                  <div class="setting-desc">Веб-саундпад v2. Звуки и настройки хранятся локально в IndexedDB.</div>
                 </div>
               </div>
             </div>
@@ -194,11 +418,13 @@
         </div>
         <div>
           <div class="install-hint-title">Отдельное приложение</div>
-          <p class="install-hint-text">Открой в браузере и нажми «Установить» / «На экран Домой», чтобы NoxPad работал как отдельное приложение. Настоящий overlay поверх других приложений на телефоне ограничен системой, но PWA даёт быстрый запуск.</p>
+          <p class="install-hint-text">Открой в браузере и нажми «Установить» / «На экран Домой», чтобы NoxPad запускался как отдельное приложение без адресной строки и работал офлайн.</p>
         </div>
       </section>
     </main>
   </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
 
   <template id="padTemplate">
     <div class="pad card">
@@ -209,12 +435,21 @@
         </span>
         <span class="pad-name"></span>
         <span class="pad-meta"></span>
+        <canvas class="pad-viz" width="240" height="36" aria-hidden="true"></canvas>
       </button>
       <div class="pad-actions">
+        <button class="pad-action pad-duplicate" type="button" aria-label="Дублировать">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 15V5h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+        <button class="pad-action pad-hide" type="button" aria-label="Скрыть встроенный звук">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4.5 9 7 0 .9-.4 2-1.2 3.1M6.3 6.3C4.3 7.6 3 9.6 3 12c0 2.5 4 7 9 7 1.4 0 2.7-.3 3.8-.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
         <button class="pad-action pad-delete" type="button" aria-label="Удалить звук">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12m-9 0V5h6v2m-7 0 1 12h6l1-12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
+      <span class="pad-hotkey"></span>
+      <span class="pad-tag"></span>
     </div>
   </template>
 
