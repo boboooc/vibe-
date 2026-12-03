@@ -67,7 +67,34 @@ window.NoxPadAudio = (function () {
     if (useLimiter) { node.connect(limiter); node = limiter; } else { try { limiter.disconnect(); } catch (e) {} }
     node.connect(analyser);
     analyser.connect(ctx.destination);
+    if (monDest) { try { master.connect(monDest); } catch (e) { /* noop */ } }
   }
+
+  /* duplicate output (headphones monitor) */
+  let monDest = null;
+  let monEl = null;
+  let monOn = false;
+  function setMonitor(on) {
+    ensure();
+    monOn = !!on;
+    if (on) {
+      if (!monDest) {
+        monDest = ctx.createMediaStreamDestination();
+        master.connect(monDest);
+      }
+      if (!monEl) {
+        monEl = new Audio();
+        monEl.autoplay = true;
+        monEl.srcObject = monDest.stream;
+        monEl.play().catch(function () {});
+      }
+    } else {
+      if (monEl) { try { monEl.pause(); } catch (e) {} monEl.srcObject = null; monEl = null; }
+      if (monDest) { try { master.disconnect(monDest); } catch (e) {} monDest = null; }
+    }
+    return monOn;
+  }
+  function isMonitor() { return monOn; }
   function setVolume(v) { if (master) master.gain.value = v; }
   function setLimiter(on) { rebuildRouting(!!on); }
   function supportsSink() { return !!ctx && typeof ctx.setSinkId === 'function'; }
@@ -461,6 +488,12 @@ window.NoxPadAudio = (function () {
       const src = ctx.createBufferSource();
       src.buffer = buf;
       src.connect(gain);
+      const rate = pad.rate || 1;
+      try { src.playbackRate.value = rate; } catch (e) { /* noop */ }
+      const tr = pad.trim;
+      const start = tr && tr.start ? tr.start : 0;
+      const end = tr && tr.end ? tr.end : buf.duration;
+      const len = Math.max(0.02, (end - start));
       if (el) el.classList.add('playing');
       active.set(pad.id, { sources: [src], gain: gain, el: el, h: h });
       src.onended = function () {
@@ -470,7 +503,7 @@ window.NoxPadAudio = (function () {
           if (h.onEnd) h.onEnd();
         }
       };
-      src.start(0);
+      src.start(0, start, len);
       if (h.onStart) h.onStart();
     }).catch(function (e) {
       console.error('decode failed', e);
@@ -579,6 +612,8 @@ window.NoxPadAudio = (function () {
     setLimiter: setLimiter,
     supportsSink: supportsSink,
     setSink: setSink,
+    setMonitor: setMonitor,
+    isMonitor: isMonitor,
     listOutputs: listOutputs,
     getAnalyser: getAnalyser,
     getContext: getContext,
