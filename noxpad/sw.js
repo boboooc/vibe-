@@ -1,10 +1,12 @@
 /* NoxPad Service Worker — cache-first, 100% offline after first load */
-const CACHE_NAME = 'noxpad-v4';
+const CACHE_NAME = 'noxpad-v5';
 const OFFLINE_ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './engine.js',
   './app.js',
+  './app-extra.js',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
