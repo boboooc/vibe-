@@ -1,5 +1,5 @@
 /* NoxPad Service Worker — cache-first, 100% offline after first load */
-const CACHE_NAME = 'noxpad-v6';
+const CACHE_NAME = 'noxpad-v7';
 const OFFLINE_ASSETS = [
   './',
   './index.html',
@@ -47,6 +47,9 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+
+  // Search API must always go to the network (local server handles caching).
+  if (url.pathname === '/search') return;
 
   // Navigation requests → always try network, fall back to cached shell.
   if (req.mode === 'navigate') {
