@@ -1,4 +1,4 @@
-/* NoxPad sound browser — catalog, live search, preview, save offline. */
+/* NoxPad sound browser — real search via local /search or Wikimedia/MyInstants. */
 (function () {
   'use strict';
   const NP = window.NP;
@@ -6,88 +6,46 @@
 
   const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
-  /* 44 hit sounds: name, direct mp3, source, tags, category */
-  const CATALOG = [
-    { n: 'Vine Boom', u: 'https://www.myinstants.com/media/sounds/vine-boom.mp3', s: 'myinstants', t: ['top', 'loud', 'fail'], c: 'Мемы' },
-    { n: 'Bruh', u: 'https://www.myinstants.com/media/sounds/bruh.mp3', s: 'myinstants', t: ['top', 'fail'], c: 'Мемы' },
-    { n: 'Airhorn', u: 'https://www.myinstants.com/media/sounds/airhorn.mp3', s: 'myinstants', t: ['top', 'loud'], c: 'Мемы' },
-    { n: 'Taco Bell Bong', u: 'https://www.myinstants.com/media/sounds/taco-bell-bong-sfx.mp3', s: 'myinstants', t: ['top'], c: 'Мемы' },
-    { n: 'Among Us Role Reveal', u: 'https://www.myinstants.com/media/sounds/among-us-role-reveal-sound.mp3', s: 'myinstants', t: ['top', 'games'], c: 'Игры' },
-    { n: 'Among Us Drip', u: 'https://www.myinstants.com/media/sounds/among-us-drip.mp3', s: 'myinstants', t: ['top', 'games'], c: 'Игры' },
-    { n: 'Sus', u: 'https://www.myinstants.com/media/sounds/among-us-role-reveal-sound.mp3', s: 'myinstants', t: ['games', 'fail'], c: 'Игры' },
-    { n: 'Windows XP Error', u: 'https://www.myinstants.com/media/sounds/error.mp3', s: 'myinstants', t: ['fail', 'notify'], c: 'Фейлы' },
-    { n: 'Windows XP Startup', u: 'https://www.myinstants.com/media/sounds/windows-xp-startup.mp3', s: 'myinstants', t: ['notify'], c: 'Уведомления' },
-    { n: 'Minecraft Oof', u: 'https://www.myinstants.com/media/sounds/minecraft-oof.mp3', s: 'myinstants', t: ['games', 'fail'], c: 'Игры' },
-    { n: 'Minecraft Eating', u: 'https://www.myinstants.com/media/sounds/minecraft-eating-sound.mp3', s: 'myinstants', t: ['games'], c: 'Игры' },
-    { n: 'CS:GO Headshot', u: 'https://www.myinstants.com/media/sounds/csgo-headshot.mp3', s: 'myinstants', t: ['games', 'loud'], c: 'Игры' },
-    { n: 'Dota 2 Rampage', u: 'https://www.myinstants.com/media/sounds/dota-2-rampage.mp3', s: 'myinstants', t: ['games', 'loud'], c: 'Игры' },
-    { n: 'Mario Coin', u: 'https://www.myinstants.com/media/sounds/coin.mp3', s: 'myinstants', t: ['games', 'notify'], c: 'Игры' },
-    { n: 'Mario Jump', u: 'https://www.myinstants.com/media/sounds/super-mario-jump.mp3', s: 'myinstants', t: ['games'], c: 'Игры' },
-    { n: 'Sonic Ring', u: 'https://www.myinstants.com/media/sounds/sonic-ring.mp3', s: 'myinstants', t: ['games', 'notify'], c: 'Игры' },
-    { n: 'Zelda Secret', u: 'https://www.myinstants.com/media/sounds/zelda-secret.mp3', s: 'myinstants', t: ['games', 'notify'], c: 'Игры' },
-    { n: 'Level Up', u: 'https://www.myinstants.com/media/sounds/level-up.mp3', s: 'myinstants', t: ['games', 'notify'], c: 'Уведомления' },
-    { n: 'Victory Fanfare', u: 'https://www.myinstants.com/media/sounds/victory.mp3', s: 'myinstants', t: ['games'], c: 'Игры' },
-    { n: 'Drum Roll', u: 'https://www.myinstants.com/media/sounds/drum-roll.mp3', s: 'myinstants', t: ['top', 'notify'], c: 'Эффекты' },
-    { n: 'Dramatic Dun Dun', u: 'https://www.myinstants.com/media/sounds/dun-dun-dunnn.mp3', s: 'myinstants', t: ['top', 'loud'], c: 'Эффекты' },
-    { n: 'Sad Trombone', u: 'https://www.myinstants.com/media/sounds/sadtrombone.mp3', s: 'myinstants', t: ['fail', 'top'], c: 'Фейлы' },
-    { n: 'Wrong Buzzer', u: 'https://www.myinstants.com/media/sounds/wrong-buzzer.mp3', s: 'myinstants', t: ['fail', 'notify'], c: 'Фейлы' },
-    { n: 'Correct Answer', u: 'https://www.myinstants.com/media/sounds/correct-answer.mp3', s: 'myinstants', t: ['notify'], c: 'Уведомления' },
-    { n: 'Explosion', u: 'https://www.myinstants.com/media/sounds/explosion.mp3', s: 'freesound', t: ['loud', 'effect'], c: 'Эффекты' },
-    { n: 'Boom', u: 'https://www.myinstants.com/media/sounds/boom.mp3', s: 'freesound', t: ['loud', 'effect'], c: 'Эффекты' },
-    { n: 'Laser Pew', u: 'https://www.myinstants.com/media/sounds/pew-pew.mp3', s: 'freesound', t: ['effect', 'games'], c: 'Эффекты' },
-    { n: 'Click', u: 'https://www.myinstants.com/media/sounds/click.mp3', s: 'freesound', t: ['notify', 'effect'], c: 'Уведомления' },
-    { n: 'Camera Shutter', u: 'https://www.myinstants.com/media/sounds/camera-shutter.mp3', s: 'freesound', t: ['effect'], c: 'Эффекты' },
-    { n: 'Doorbell', u: 'https://www.myinstants.com/media/sounds/doorbell.mp3', s: 'freesound', t: ['notify'], c: 'Уведомления' },
-    { n: 'Phone Ringing', u: 'https://www.myinstants.com/media/sounds/phone-ringing.mp3', s: 'freesound', t: ['notify'], c: 'Уведомления' },
-    { n: 'Cash Register', u: 'https://www.myinstants.com/media/sounds/cash-register.mp3', s: 'freesound', t: ['notify'], c: 'Уведомления' },
-    { n: 'Fart With Reverb', u: 'https://www.myinstants.com/media/sounds/fart-with-reverb.mp3', s: 'myinstants', t: ['fail', 'cis'], c: 'Мемы' },
-    { n: 'Bonk', u: 'https://www.myinstants.com/media/sounds/bonk.mp3', s: 'myinstants', t: ['fail', 'games'], c: 'Мемы' },
-    { n: 'FBI Open Up', u: 'https://www.myinstants.com/media/sounds/fbi-open-up-sfx.mp3', s: 'myinstants', t: ['loud', 'top'], c: 'Мемы' },
-    { n: 'Hello There', u: 'https://www.myinstants.com/media/sounds/obi-wan-hello-there.mp3', s: 'myinstants', t: ['anime', 'cis'], c: 'Мемы' },
-    { n: 'Imperial March', u: 'https://www.myinstants.com/media/sounds/imperial-march.mp3', s: 'myinstants', t: ['loud'], c: 'Эффекты' },
-    { n: 'Lightsaber', u: 'https://www.myinstants.com/media/sounds/lightsaber.mp3', s: 'freesound', t: ['effect'], c: 'Эффекты' },
-    { n: 'JoJo To Be Continued', u: 'https://www.myinstants.com/media/sounds/jojo-to-be-continued.mp3', s: 'myinstants', t: ['anime', 'top'], c: 'Аниме' },
-    { n: 'Naruto Theme', u: 'https://www.myinstants.com/media/sounds/naruto-theme.mp3', s: 'myinstants', t: ['anime'], c: 'Аниме' },
-    { n: 'Anime Wow', u: 'https://www.myinstants.com/media/sounds/anime-wow-sound-effect.mp3', s: 'myinstants', t: ['anime'], c: 'Аниме' },
-    { n: 'Thug Life', u: 'https://www.myinstants.com/media/sounds/thug-life.mp3', s: 'myinstants', t: ['top', 'cis'], c: 'Мемы' },
-    { n: 'Coffin Dance', u: 'https://www.myinstants.com/media/sounds/coffin-dance.mp3', s: 'myinstants', t: ['cis', 'top'], c: 'СНГ-мемы' },
-    { n: 'Hard Bass', u: 'https://www.myinstants.com/media/sounds/hard-bass.mp3', s: 'myinstants', t: ['cis', 'loud'], c: 'СНГ-мемы' },
-    { n: 'Sigma Male', u: 'https://www.myinstants.com/media/sounds/sigma-male.mp3', s: 'myinstants', t: ['cis', 'top'], c: 'СНГ-мемы' },
-  ];
+  const LOCAL = (location.protocol === 'http:' || location.protocol === 'https:') &&
+    (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
+  const WM = 'https://commons.wikimedia.org/w/api.php';
+  const MI = 'https://www.myinstants.com';
+  const PROXY = 'https://api.allorigins.win/raw?url=';
+  const TRENDING = 'meme';
 
-  const TAGS = [
-    { id: 'top', label: 'Топ мемов' },
-    { id: 'anime', label: 'Аниме' },
-    { id: 'games', label: 'Игры' },
-    { id: 'loud', label: 'Громкие' },
-    { id: 'fail', label: 'Фейлы' },
-    { id: 'notify', label: 'Уведомления' },
+  const QUICK = [
+    { q: 'meme', label: 'Топ мемов' },
+    { q: 'anime', label: 'Аниме' },
+    { q: 'game', label: 'Игры' },
+    { q: 'boom', label: 'Громкие' },
+    { q: 'fail', label: 'Фейлы' },
+    { q: 'notification', label: 'Уведомления' },
   ];
 
   const panel = NP.registerTab('browse', ICON, 'Браузер звуков');
   if (!panel) return;
 
-  let activeTag = '';
-  let source = 'all';
-  let query = '';
+  let reqToken = 0;
+  let ctrl = null;
   let results = [];
+  let query = '';
+  let source = 'all';
+  let started = false;
   let audioEl = null;
   let playingUrl = null;
-  let liveToken = 0;
 
   panel.innerHTML =
     '<section class="card panel-card">' +
       '<p class="eyebrow">Браузер звуков</p>' +
       '<h2 class="panel-title">Найди и добавь</h2>' +
-      '<p class="panel-text">Поиск по открытым базам мемов и эффектов. Понравившийся звук сохраняется в NoxPad и работает офлайн.</p>' +
+      '<p class="panel-text">Поиск по Wikimedia Commons и Myinstants. Найденный звук сохраняется в NoxPad и работает офлайн.</p>' +
       '<div class="browse-top">' +
         '<div class="search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' +
           '<input id="brSearch" type="search" placeholder="Например: vine boom, anime, fail…" aria-label="Поиск звуков"></div>' +
         '<div class="source-row"><select id="brSource" class="mini-select" aria-label="Источник">' +
           '<option value="all">Все источники</option>' +
           '<option value="myinstants">Myinstants (мемы)</option>' +
-          '<option value="freesound">Freesound / эффекты</option>' +
-          '<option value="cis">Классика СНГ-мемов</option>' +
+          '<option value="wikimedia">Wikimedia Commons</option>' +
         '</select></div>' +
         '<div class="chips" id="brTags"></div>' +
         '<div class="browse-status" id="brStatus"></div>' +
@@ -98,174 +56,380 @@
   const q = (s) => panel.querySelector(s);
   const grid = q('#brGrid');
   const statusEl = q('#brStatus');
-
+  const input = q('#brSearch');
+  const sourceSel = q('#brSource');
   const tagBar = q('#brTags');
-  TAGS.forEach((t) => {
+
+  QUICK.forEach((tag) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'chip';
-    b.dataset.tag = t.id;
-    b.textContent = t.label;
+    b.dataset.q = tag.q;
+    b.textContent = tag.label;
     b.addEventListener('click', () => {
-      activeTag = activeTag === t.id ? '' : t.id;
-      Array.from(tagBar.children).forEach((x) => x.classList.toggle('active', x.dataset.tag === activeTag));
-      refresh();
+      Array.from(tagBar.children).forEach((x) => x.classList.toggle('active', x === b));
+      input.value = tag.q;
+      search(tag.q, source);
     });
     tagBar.appendChild(b);
   });
 
-  q('#brSearch').addEventListener('input', (e) => {
-    query = e.target.value.trim();
-    refresh();
-    clearTimeout(q('#brSearch')._t);
-    q('#brSearch')._t = setTimeout(() => { if (query.length >= 2) liveSearch(query); }, 550);
+  let typing = null;
+  input.addEventListener('input', () => {
+    const value = input.value.trim();
+    clearTimeout(typing);
+    typing = setTimeout(() => {
+      Array.from(tagBar.children).forEach((x) => x.classList.remove('active'));
+      search(value || TRENDING, source);
+    }, 400);
   });
-  q('#brSource').addEventListener('change', (e) => {
-    source = e.target.value;
-    refresh();
+
+  sourceSel.addEventListener('change', () => {
+    source = sourceSel.value;
+    search(query || TRENDING, source);
   });
 
-  function matches(entry) {
-    if (source !== 'all' && entry.s !== source) return false;
-    if (activeTag && (entry.t || []).indexOf(activeTag) === -1) return false;
-    if (query) {
-      const hay = (entry.n + ' ' + (entry.t || []).join(' ') + ' ' + (entry.c || '')).toLowerCase();
-      if (hay.indexOf(query.toLowerCase()) === -1) return false;
-    }
-    return true;
-  }
-
-  function refresh() {
-    let list = CATALOG.filter(matches);
-    if (!query && !activeTag && source === 'all') list = list.slice(0, 24);
-    results = list;
-    renderResults();
-    statusEl.textContent = navigator.onLine
-      ? 'Найдено: ' + list.length + (query ? ' по запросу «' + query + '»' : '')
-      : 'Офлайн-режим: доступен встроенный каталог, скачивание недоступно.';
-  }
-
-  function renderResults() {
-    grid.innerHTML = '';
-    if (!navigator.onLine) {
-      const note = document.createElement('div');
-      note.className = 'offline-note';
-      note.innerHTML = 'Нет интернета — новые звуки не скачать.<br>Но встроенные и сохранённые звуки работают офлайн.';
-      const go = document.createElement('button');
-      go.className = 'btn btn-ghost btn-small';
-      go.type = 'button';
-      go.textContent = 'К моим звукам';
-      go.addEventListener('click', () => NP.switchTab('sounds'));
-      note.appendChild(document.createElement('br'));
-      note.appendChild(go);
-      grid.appendChild(note);
-      return;
-    }
-    if (!results.length) {
-      const empty = document.createElement('div');
-      empty.className = 'empty-state';
-      empty.innerHTML = '<strong>Ничего не найдено</strong>Попробуй другой запрос или тег.';
-      grid.appendChild(empty);
-      return;
-    }
-    results.forEach((entry) => grid.appendChild(card(entry)));
-  }
-
-  function card(entry) {
-    const c = document.createElement('div');
-    c.className = 'res-card';
-    const top = document.createElement('div');
-    top.className = 'res-top';
-    const name = document.createElement('div');
-    name.className = 'res-name';
-    name.textContent = entry.n;
-    const src = document.createElement('span');
-    src.className = 'res-src';
-    src.textContent = entry.s === 'cis' ? 'СНГ' : entry.s === 'freesound' ? 'FX' : 'MYINST';
-    top.appendChild(name);
-    top.appendChild(src);
-
-    const meta = document.createElement('div');
-    meta.className = 'res-meta';
-    meta.textContent = (entry.c || 'Звук') + (entry.live ? ' · найден онлайн' : '');
-
-    const actions = document.createElement('div');
-    actions.className = 'res-actions';
-
-    const play = document.createElement('button');
-    play.type = 'button';
-    play.className = 'btn btn-ghost btn-small';
-    play.textContent = '▶ Play';
-    play.addEventListener('click', () => togglePlay(entry, play, c));
-
-    const add = document.createElement('button');
-    add.type = 'button';
-    add.className = 'btn btn-primary btn-small';
-    add.textContent = '+ В саундпад';
-    add.addEventListener('click', () => saveEntry(entry, add));
-
-    actions.appendChild(play);
-    actions.appendChild(add);
-
-    c.appendChild(top);
-    c.appendChild(meta);
-    c.appendChild(actions);
-    return c;
-  }
+  /* ------------------------- helpers ------------------------- */
+  function status(text) { statusEl.textContent = text || ''; }
 
   function stopAudio() {
-    if (audioEl) { try { audioEl.pause(); } catch (e) { /* noop */ } audioEl = null; }
+    if (audioEl) {
+      try { audioEl.pause(); } catch (e) { /* noop */ }
+      audioEl = null;
+    }
     playingUrl = null;
     grid.querySelectorAll('.res-card').forEach((c) => c.classList.remove('playing'));
-    grid.querySelectorAll('.res-actions .btn').forEach((b) => { if (b.textContent === '■ Stop') b.textContent = '▶ Play'; });
+    grid.querySelectorAll('.res-actions .btn').forEach((b) => {
+      if (b.textContent === '■ Stop') b.textContent = '▶ Play';
+    });
   }
 
-  async function togglePlay(entry, btn, cardEl) {
-    if (playingUrl === entry.u) { stopAudio(); return; }
+  function skeletons() {
+    grid.innerHTML = '';
+    for (let i = 0; i < 8; i++) {
+      const s = document.createElement('div');
+      s.className = 'skeleton';
+      grid.appendChild(s);
+    }
+  }
+
+  function note(text, retry) {
+    grid.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'offline-note';
+    box.textContent = text;
+    const row = document.createElement('div');
+    row.style.marginTop = '10px';
+    if (retry) {
+      const again = document.createElement('button');
+      again.type = 'button';
+      again.className = 'btn btn-ghost btn-small';
+      again.textContent = 'Повторить';
+      again.addEventListener('click', () => search(query || TRENDING, source));
+      row.appendChild(again);
+    }
+    const mine = document.createElement('button');
+    mine.type = 'button';
+    mine.className = 'btn btn-ghost btn-small';
+    mine.textContent = 'К моим звукам';
+    mine.style.marginLeft = retry ? '8px' : '0';
+    mine.addEventListener('click', () => NP.switchTab('sounds'));
+    row.appendChild(mine);
+    box.appendChild(row);
+    grid.appendChild(box);
+  }
+
+  function stripTags(s) { return String(s || '').replace(/<[^>]+>/g, ''); }
+  function unescapeHtml(s) {
+    return String(s || '')
+      .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ');
+  }
+  function nameFromSlug(path) {
+    const slug = path.split('/').pop().replace(/\.mp3$/i, '');
+    return slug.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim()
+      .replace(/^\w/, (c) => c.toUpperCase()) || 'Sound';
+  }
+  function dedupe(list) {
+    const seen = {};
+    return list.filter((it) => {
+      if (!it || !it.url || seen[it.url]) return false;
+      seen[it.url] = 1;
+      return true;
+    });
+  }
+
+  /* --------------------------- search --------------------------- */
+  async function localSearch(text, src, signal) {
+    const res = await fetch('/search?q=' + encodeURIComponent(text) + '&source=' + encodeURIComponent(src), { signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    return Array.isArray(data.results) ? data.results : [];
+  }
+
+  async function wikiSearch(text, signal) {
+    const params = new URLSearchParams({
+      action: 'query', format: 'json', origin: '*',
+      generator: 'search', gsrsearch: text + ' filetype:audio',
+      gsrnamespace: '6', gsrlimit: '40',
+      prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata',
+    });
+    const res = await fetch(WM + '?' + params.toString(), { signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const pages = (data.query && data.query.pages) || {};
+    const out = [];
+    Object.keys(pages).forEach((key) => {
+      const page = pages[key];
+      const info = (page.imageinfo || [])[0] || {};
+      let url = info.url || '';
+      if (!url) return;
+      url = url.split('?')[0];
+      const ext = url.split('.').pop().toLowerCase();
+      if (['mp3', 'ogg', 'oga', 'wav', 'flac', 'opus', 'm4a', 'aac', 'webm'].indexOf(ext) === -1) return;
+      let duration = info.duration;
+      if (!duration && info.extmetadata && info.extmetadata.Duration) {
+        duration = parseFloat(info.extmetadata.Duration.value);
+      }
+      out.push({
+        name: String(page.title || 'Sound').split(':').pop().replace(/\.[a-z0-9]+$/i, '').replace(/_/g, ' ').slice(0, 80),
+        url: url,
+        source: 'wikimedia',
+        mime: info.mime || 'audio/ogg',
+        duration: duration || null,
+      });
+    });
+    const playable = out.filter((it) => !it.duration || it.duration <= 60);
+    playable.sort((a, b) => (a.duration || 999) - (b.duration || 999));
+    return playable.slice(0, 25);
+  }
+
+  function parseMyInstants(html) {
+    const out = [];
+    const seen = {};
+    const re = /play\(\s*['"](\/media\/sounds\/[^'"]+\.mp3)['"]\s*,\s*['"]([^'"]*)['"]/g;
+    let m;
+    while ((m = re.exec(html))) {
+      const path = m[1];
+      if (seen[path]) continue;
+      seen[path] = 1;
+      let name = unescapeHtml(stripTags(m[2])).trim();
+      if (!name || /^loader-/i.test(name)) {
+        const tail = html.slice(re.lastIndex, re.lastIndex + 600);
+        const link = tail.match(/instant-link[^>]*>\s*([^<]+?)\s*</i);
+        if (link) name = unescapeHtml(link[1]).trim();
+      }
+      if (!name || /^loader-/i.test(name)) name = nameFromSlug(path);
+      out.push({
+        name: name.slice(0, 80),
+        url: MI + path,
+        source: 'myinstants',
+        mime: 'audio/mpeg',
+        duration: null,
+      });
+    }
+    return out;
+  }
+
+  async function miSearch(text, signal) {
+    const target = MI + '/en/search/?name=' + encodeURIComponent(text);
+    const res = await fetch(PROXY + encodeURIComponent(target), { signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return parseMyInstants(await res.text());
+  }
+
+  async function remoteSearch(text, src, signal) {
+    const jobs = [];
+    if (src !== 'myinstants') jobs.push(wikiSearch(text, signal).catch(() => []));
+    if (src !== 'wikimedia') jobs.push(miSearch(text, signal).catch(() => []));
+    const parts = await Promise.all(jobs);
+    const merged = [];
+    const max = parts.reduce((n, p) => Math.max(n, p.length), 0);
+    for (let i = 0; i < max; i++) {
+      parts.forEach((part) => { if (part[i]) merged.push(part[i]); });
+    }
+    return dedupe(merged).slice(0, 40);
+  }
+
+  async function search(text, src) {
+    const token = ++reqToken;
+    if (ctrl) ctrl.abort();
+    ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const signal = ctrl ? ctrl.signal : undefined;
+
+    query = text;
+    source = src || 'all';
     stopAudio();
+
+    if (!navigator.onLine) {
+      status('');
+      note('Нет интернета — новые звуки не скачать. Сохранённые работают офлайн.', false);
+      return;
+    }
+
+    skeletons();
+    status(LOCAL ? 'Ищу на сервере…' : 'Ищу на Wikimedia и Myinstants…');
+
     try {
-      audioEl = new Audio(entry.u);
-      audioEl.crossOrigin = 'anonymous';
-      audioEl.preload = 'auto';
-      audioEl.volume = NP.settings.volume;
-      audioEl.addEventListener('ended', () => { stopAudio(); });
-      audioEl.addEventListener('error', () => { stopAudio(); NP.toast('Не удалось загрузить звук (источник недоступен)'); });
-      await audioEl.play();
-      playingUrl = entry.u;
-      cardEl.classList.add('playing');
-      btn.textContent = '■ Stop';
+      const list = LOCAL
+        ? await localSearch(text, source, signal)
+        : await remoteSearch(text, source, signal);
+      if (token !== reqToken) return;
+      results = list;
+      render();
+      status(list.length
+        ? 'Найдено: ' + list.length + (LOCAL ? '' : ' · источник: ' + (source === 'all' ? 'все' : source))
+        : 'Ничего не найдено — попробуй другой запрос');
     } catch (e) {
-      stopAudio();
-      NP.toast('Источник не отвечает — попробуй другой звук');
+      if (token !== reqToken || (e && e.name === 'AbortError')) return;
+      results = [];
+      status('');
+      note('Не удалось получить звуки: ' + (e && e.message ? e.message : 'сеть') + '. Проверь интернет и повтори.', true);
     }
   }
 
-  async function fetchAudio(url) {
-    const tries = [];
-    if (location.protocol === 'http:' || location.protocol === 'https:') {
-      tries.push('/proxy?url=' + encodeURIComponent(url));
+  /* --------------------------- render --------------------------- */
+  function meta(entry) {
+    const bits = [];
+    bits.push(entry.source === 'wikimedia' ? 'Wikimedia' : 'Myinstants');
+    if (entry.duration) bits.push(NP.fmtDuration(entry.duration));
+    else if (entry.mime) bits.push(String(entry.mime).replace('audio/', '').replace('application/', ''));
+    return bits.join(' · ');
+  }
+
+  function render() {
+    grid.innerHTML = '';
+    if (!results.length) { note('Ничего не найдено. Попробуй другой запрос.', true); return; }
+    results.forEach((entry) => {
+      const card = document.createElement('div');
+      card.className = 'res-card';
+
+      const top = document.createElement('div');
+      top.className = 'res-top';
+      const name = document.createElement('div');
+      name.className = 'res-name';
+      name.textContent = entry.name;
+      const src = document.createElement('span');
+      src.className = 'res-src';
+      src.textContent = entry.source === 'wikimedia' ? 'WIKI' : 'MYINST';
+      top.appendChild(name);
+      top.appendChild(src);
+
+      const info = document.createElement('div');
+      info.className = 'res-meta';
+      info.textContent = meta(entry);
+
+      const actions = document.createElement('div');
+      actions.className = 'res-actions';
+
+      const play = document.createElement('button');
+      play.type = 'button';
+      play.className = 'btn btn-ghost btn-small';
+      play.textContent = '▶ Play';
+      play.addEventListener('click', () => toggle(entry, play, card));
+
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'btn btn-primary btn-small';
+      add.textContent = '+ В саундпад';
+      add.addEventListener('click', () => save(entry, add));
+
+      actions.appendChild(play);
+      actions.appendChild(add);
+      card.appendChild(top);
+      card.appendChild(info);
+      card.appendChild(actions);
+      grid.appendChild(card);
+    });
+  }
+
+  /* --------------------------- playback ------------------------- */
+  function candidates(entry) {
+    const list = [];
+    const proxy = '/proxy?url=' + encodeURIComponent(entry.url);
+    if (entry.source === 'myinstants') {
+      if (LOCAL) list.push(proxy);
+      list.push(entry.url);
+      if (!LOCAL) list.push(PROXY + encodeURIComponent(entry.url));
+    } else {
+      list.push(entry.url);
+      if (LOCAL) list.push(proxy);
     }
-    tries.push('https://api.allorigins.win/raw?url=' + encodeURIComponent(url));
-    tries.push(url);
-    for (const u of tries) {
+    return list;
+  }
+
+  function tryAudio(url, timeout) {
+    return new Promise((resolve, reject) => {
+      const a = new Audio();
+      let done = false;
+      const timer = setTimeout(() => {
+        if (done) return;
+        done = true;
+        try { a.pause(); } catch (e) { /* noop */ }
+        reject(new Error('timeout'));
+      }, timeout || 5000);
+      a.addEventListener('playing', () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(a);
+      });
+      a.addEventListener('error', () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        reject(new Error('error'));
+      });
+      a.preload = 'auto';
+      a.volume = NP.settings.volume;
+      a.src = url;
+      a.play().catch(() => { /* handled by error/timeout */ });
+    });
+  }
+
+  async function toggle(entry, btn, card) {
+    if (playingUrl === entry.url) { stopAudio(); return; }
+    stopAudio();
+    const old = btn.textContent;
+    btn.textContent = '…';
+    for (const url of candidates(entry)) {
       try {
-        const r = await fetch(u, { mode: 'cors' });
-        if (!r.ok) continue;
-        const blob = await r.blob();
+        const a = await tryAudio(url, 5000);
+        audioEl = a;
+        playingUrl = entry.url;
+        card.classList.add('playing');
+        btn.textContent = '■ Stop';
+        a.addEventListener('ended', () => stopAudio());
+        return;
+      } catch (e) { /* try next */ }
+    }
+    btn.textContent = old;
+    NP.toast('Файл недоступен — попробуй другой звук');
+  }
+
+  /* --------------------------- download ------------------------- */
+  async function download(entry) {
+    const tries = candidates(entry).slice();
+    if (!LOCAL) tries.push(PROXY + encodeURIComponent(entry.url));
+    for (const url of tries) {
+      try {
+        const res = await fetch(url, { mode: 'cors' });
+        if (!res.ok) continue;
+        const blob = await res.blob();
         if (blob && blob.size > 200) return blob;
       } catch (e) { /* try next */ }
     }
-    throw new Error('fetch failed');
+    throw new Error('download failed');
   }
 
-  async function saveEntry(entry, btn) {
+  async function save(entry, btn) {
     const old = btn.textContent;
     btn.textContent = 'Скачиваю…';
     btn.disabled = true;
     try {
-      const blob = await fetchAudio(entry.u);
-      await NP.addSoundFromUrl(entry.n, blob);
-      NP.toast('«' + entry.n + '» добавлен в «Мои»');
+      const blob = await download(entry);
+      await NP.addSoundFromUrl(entry.name, blob);
+      NP.toast('«' + entry.name + '» добавлен в «Мои»');
       btn.textContent = '✓ Добавлено';
       setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 1600);
     } catch (e) {
@@ -275,46 +439,20 @@
     }
   }
 
-  async function liveSearch(text) {
-    const token = ++liveToken;
-    statusEl.textContent = 'Ищу в сети…';
-    const target = 'https://www.myinstants.com/en/search/?name=' + encodeURIComponent(text);
-    const url = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(target);
-    try {
-      const r = await fetch(url);
-      if (!r.ok) throw new Error('bad');
-      const html = await r.text();
-      if (token !== liveToken) return;
-      const found = [];
-      const re = /\/media\/sounds\/([^"'\s>\\]+\.mp3)/g;
-      let m;
-      const seen = {};
-      while ((m = re.exec(html)) && found.length < 24) {
-        const file = m[1];
-        if (seen[file]) continue;
-        seen[file] = 1;
-        const nice = file.replace(/\.mp3$/i, '').replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
-        found.push({
-          n: nice.charAt(0).toUpperCase() + nice.slice(1),
-          u: 'https://www.myinstants.com/media/sounds/' + file,
-          s: 'myinstants', t: [], c: 'Онлайн', live: true,
-        });
-      }
-      if (token !== liveToken) return;
-      const merged = found.concat(results.filter((x) => x.u.indexOf('myinstants') !== 0));
-      results = merged.slice(0, 40);
-      renderResults();
-      statusEl.textContent = found.length ? 'Найдено онлайн: ' + found.length : 'Онлайн ничего не найдено — показан локальный каталог.';
-    } catch (e) {
-      if (token !== liveToken) return;
-      statusEl.textContent = 'Сеть недоступна — показан встроенный каталог.';
+  /* ---------------------------- init ---------------------------- */
+  window.addEventListener('online', () => {
+    if (started) search(query || TRENDING, source);
+  });
+  window.addEventListener('offline', () => {
+    stopAudio();
+    note('Нет интернета — новые звуки недоступны. Сохранённые работают офлайн.', false);
+  });
+
+  NP.onTab = (name) => {
+    if (name !== 'browse') { stopAudio(); return; }
+    if (!started) {
+      started = true;
+      search(TRENDING, 'all');
     }
-  }
-
-  window.addEventListener('online', () => refresh());
-  window.addEventListener('offline', () => { stopAudio(); refresh(); });
-
-  NP.onTab = (name) => { if (name !== 'browse') stopAudio(); };
-
-  refresh();
+  };
 })();
