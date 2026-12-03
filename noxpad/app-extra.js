@@ -1,4 +1,4 @@
-/* NoxPad extras — hotkeys UI, export/import, storage, install, voice tab. */
+/* NoxPad extras — hotkeys UI, export/import, storage, install, voice, monitoring. */
 (function () {
   'use strict';
   const NP = window.NP;
@@ -322,6 +322,51 @@
   if (voiceEcho) voiceEcho.addEventListener('input', (e) => { NP.settings.voice.echo = Number(e.target.value); NP.saveSettings(); A.applyVoice(NP.settings.voice); syncVoiceUI(); });
   if (voiceReverb) voiceReverb.addEventListener('input', (e) => { NP.settings.voice.reverb = Number(e.target.value); NP.saveSettings(); A.applyVoice(NP.settings.voice); syncVoiceUI(); });
   if (voiceDistortion) voiceDistortion.addEventListener('input', (e) => { NP.settings.voice.distortion = Number(e.target.value) / 100; NP.saveSettings(); A.applyVoice(NP.settings.voice); syncVoiceUI(); });
+
+  /* output routing: duplicate to headphones + VB-Cable guide */
+  const outSel = document.getElementById('outputDeviceSelect');
+  const outPanel = outSel ? outSel.closest('.panel-card') : null;
+  if (outPanel) {
+    const dup = document.createElement('div');
+    dup.className = 'setting-card';
+    dup.innerHTML =
+      '<div class="setting-row"><div>' +
+        '<div class="setting-name">Дублировать звук в наушники</div>' +
+        '<div class="setting-desc">Слышать то же, что уходит в CABLE Input (мониторинг)</div>' +
+      '</div><label class="toggle"><input type="checkbox" id="monitorDupToggle"><span class="toggle-ui"></span></label></div>';
+    outPanel.appendChild(dup);
+
+    const guide = document.createElement('details');
+    guide.className = 'guide';
+    guide.innerHTML =
+      '<summary>Как отправить звук в Discord / игру — 3 шага</summary>' +
+      '<ol>' +
+        '<li>Установи <code>VB-Cable</code> (бесплатный виртуальный кабель). Лаунчер NoxPad предложит установку сам.</li>' +
+        '<li>В NoxPad: <b>Настройки → Устройство вывода звука</b> → выбери <code>CABLE Input</code>.</li>' +
+        '<li>В Discord: <b>Настройки → Голос и видео → Устройство ввода</b> → выбери <code>CABLE Output</code>. В Steam/игре — то же самое.</li>' +
+      '</ol>' +
+      '<p class="guide-note">Хочешь слышать звук сам? Включи «Дублировать звук в наушники» — звук пойдёт и в CABLE Input, и в твои наушники.</p>';
+    outPanel.appendChild(guide);
+
+    const dupToggle = dup.querySelector('#monitorDupToggle');
+    dupToggle.checked = !!NP.settings.monitorDup;
+    dupToggle.addEventListener('change', () => {
+      NP.settings.monitorDup = dupToggle.checked;
+      NP.saveSettings();
+      A.ensure();
+      A.setMonitor(dupToggle.checked);
+      NP.toast(dupToggle.checked ? 'Звук дублируется в наушники' : 'Дублирование выключено');
+    });
+    if (NP.settings.monitorDup) {
+      const once = () => {
+        try { A.ensure(); A.setMonitor(true); } catch (e) { /* noop */ }
+        window.removeEventListener('pointerdown', once);
+        window.removeEventListener('keydown', once);
+      };
+      window.addEventListener('pointerdown', once);
+      window.addEventListener('keydown', once);
+    }
+  }
 
   syncVoiceUI();
   renderHotkeyList();
