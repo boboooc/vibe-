@@ -1,33 +1,27 @@
 {
   "id": "/noxpad/",
-  "name": "NoxPad",
+  "name": "NoxPad — Саундпад",
   "short_name": "NoxPad",
-  "description": "Тёмно-фиолетовый саундпад NoxPad",
+  "description": "Тёмно-фиолетовый офлайн-саундпад: 20+ встроенных звуков, изменение голоса, горячие клавиши и бэкапы паков.",
+  "lang": "ru",
+  "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
   "background_color": "#120c1f",
   "theme_color": "#140d22",
-  "orientation": "portrait",
+  "categories": ["music", "entertainment", "utilities"],
+  "prefer_related_applications": false,
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Звуки", "short_name": "Звуки", "url": "./index.html#sounds", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Настройки", "short_name": "Настройки", "url": "./index.html#settings", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }
