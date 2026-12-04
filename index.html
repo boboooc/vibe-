@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#120c1f">
-  <meta name="description" content="NoxPad — офлайн-саундпад для ПК и телефона: 20+ встроенных звуков, изменение голоса, горячие клавиши, бэкапы паков.">
-  <title>NoxPad — Скачать саундпад</title>
+  <meta name="description" content="NoxPad — офлайн-саундпад для ПК и телефона: поиск звуков по Wikimedia и Myinstants, редактор с обрезкой, 20+ встроенных звуков, изменение голоса и стрим в Discord через VB-Cable.">
+  <title>NoxPad — саундпад для ПК и телефона</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -30,17 +30,24 @@
     .btn-ghost{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.1);color:var(--text)}
     .preview{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.035));border:1px solid var(--line);border-radius:28px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
     .preview-inner{background:linear-gradient(180deg,#24183d,#181027);border-radius:20px;padding:18px;border:1px solid rgba(255,255,255,.06)}
-    .p-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .p-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
     .p-brand{display:flex;align-items:center;gap:8px;font-weight:800;text-transform:lowercase}
     .p-dot{width:10px;height:10px;border-radius:3px;background:linear-gradient(135deg,var(--accent2),var(--accent))}
     .p-pill{font-size:.72rem;color:var(--muted);background:rgba(255,255,255,.05);padding:6px 10px;border-radius:999px}
+    .p-tabs{display:flex;gap:6px;margin-bottom:12px}
+    .p-tab{flex:1;text-align:center;font-size:.68rem;font-weight:700;color:var(--muted);background:rgba(255,255,255,.04);padding:7px 4px;border-radius:10px}
+    .p-tab.on{color:#fff;background:rgba(139,92,246,.22);border:1px solid rgba(192,132,252,.3);padding:6px 3px}
+    .p-search{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:9px 12px;font-size:.78rem;color:var(--muted);margin-bottom:12px}
+    .p-search svg{width:14px;height:14px;flex:0 0 auto}
     .p-pads{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .p-pad{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;min-height:92px}
+    .p-pad{position:relative;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;min-height:92px}
     .p-pad.play{border-color:rgba(192,132,252,.5);background:rgba(139,92,246,.18)}
     .p-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(139,92,246,.18);color:#dccfff;margin-bottom:12px}
     .p-icon svg{width:16px;height:16px}
-    .p-name{font-size:.82rem;font-weight:700}
+    .p-name{font-size:.82rem;font-weight:700;padding-right:30px}
     .p-meta{font-size:.72rem;color:var(--muted);margin-top:4px}
+    .p-key{position:absolute;right:10px;bottom:10px;font-size:.66rem;font-weight:800;color:#fff;background:rgba(139,92,246,.3);border:1px solid rgba(192,132,252,.6);border-radius:7px;padding:2px 7px;box-shadow:0 0 10px rgba(139,92,246,.55)}
+    .p-tag{position:absolute;top:10px;right:10px;font-size:.58rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:rgba(255,255,255,.06);border-radius:7px;padding:3px 7px}
     .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px}
     .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
     .card h3{margin:0 0 8px;font-size:1rem}
@@ -64,9 +71,9 @@
 
     <section class="hero">
       <div>
-        <p class="eyebrow">Саундпад для ПК и телефона · v2</p>
+        <p class="eyebrow">Саундпад для ПК и телефона · v3.1</p>
         <h1>NoxPad.<br>Твой звук.</h1>
-        <p class="lead">Офлайн-саундпад с 20+ встроенными синтезированными звуками (мемы, эффекты, UI), изменением голоса в реальном времени, горячими клавишами, выбором устройства вывода и экспортом/импортом паков.</p>
+        <p class="lead">Офлайн-саундпад: 20+ звуков синтезируются прямо в браузере, новые находятся поиском по Wikimedia Commons и Myinstants и сохраняются на устройство. Плюс редактор с обрезкой, изменение голоса, drag &amp; drop и трансляция звуков в Discord или игру через VB-Cable.</p>
         <div class="actions">
           <a class="btn btn-primary" href="./noxpad/">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6.5v11l9-5.5-9-5.5Z" fill="currentColor"/></svg>
@@ -89,38 +96,49 @@
             <div class="p-brand"><span class="p-dot"></span>noxpad</div>
             <div class="p-pill">Готово</div>
           </div>
+          <div class="p-tabs">
+            <div class="p-tab on">Звуки</div>
+            <div class="p-tab">Голос</div>
+            <div class="p-tab">Настройки</div>
+            <div class="p-tab">Браузер</div>
+          </div>
+          <div class="p-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            vine boom · найдено 2
+          </div>
           <div class="p-pads">
-            <div class="p-pad play"><div class="p-icon"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></div><div class="p-name">Bruh / Vine Boom</div><div class="p-meta">Играет</div></div>
-            <div class="p-pad"><div class="p-icon"><svg viewBox="0 0 24 24"><path d="M8 6.5v11l9-5.5-9-5.5Z" fill="currentColor"/></svg></div><div class="p-name">Airhorn</div><div class="p-meta">Мемы</div></div>
-            <div class="p-pad"><div class="p-icon"><svg viewBox="0 0 24 24"><path d="M8 6.5v11l9-5.5-9-5.5Z" fill="currentColor"/></svg></div><div class="p-name">Laser Shot</div><div class="p-meta">Эффекты</div></div>
-            <div class="p-pad"><div class="p-icon"><svg viewBox="0 0 24 24"><path d="M8 6.5v11l9-5.5-9-5.5Z" fill="currentColor"/></svg></div><div class="p-name">Level Up</div><div class="p-meta">UI</div></div>
+            <div class="p-pad play"><span class="p-tag">Мемы</span><div class="p-icon"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></div><div class="p-name">Vine Boom</div><div class="p-meta">Играет</div><span class="p-key">1</span></div>
+            <div class="p-pad"><span class="p-tag">Мемы</span><div class="p-icon"><svg viewBox="0 0 24 24"><path d="M8 6.5v11l9-5.5-9-5.5Z" fill="currentColor"/></svg></div><div class="p-name">Airhorn</div><div class="p-meta">Найден онлайн</div><span class="p-key">2</span></div>
+            <div class="p-pad"><span class="p-tag">Эффекты</span><div class="p-icon"><svg viewBox="0 0 24 24"><path d="M8 6.5v11l9-5.5-9-5.5Z" fill="currentColor"/></svg></div><div class="p-name">Laser Shot</div><div class="p-meta">Обрезка 0.8 с</div><span class="p-key">Q</span></div>
+            <div class="p-pad"><span class="p-tag">UI</span><div class="p-icon"><svg viewBox="0 0 24 24"><path d="M8 6.5v11l9-5.5-9-5.5Z" fill="currentColor"/></svg></div><div class="p-name">Level Up</div><div class="p-meta">0.5×–2.0×</div><span class="p-key">W</span></div>
           </div>
         </div>
       </div>
     </section>
 
     <section class="grid">
+      <div class="card"><h3>Браузер звуков</h3><p>Поиск по Wikimedia Commons и Myinstants: предпрослушивание и «+ В саундпад». Сохранённый звук дальше работает офлайн.</p></div>
       <div class="card"><h3>20+ встроенных звуков</h3><p>Синтез через Web Audio API — мемы, эффекты и UI-звуки работают без интернета и без mp3.</p></div>
-      <div class="card"><h3>Свои звуки и клавиши</h3><p>Загружай mp3/wav/ogg, назначай горячие клавиши, дублируй и скрывай пады.</p></div>
-      <div class="card"><h3>Изменение голоса</h3><p>Выбор микрофона и живые эффекты: питч, эхо, реверб, дисторшн, пресеты.</p></div>
-      <div class="card"><h3>Устройство вывода</h3><p>Направь звук в виртуальный кабель (VB-Cable) для Discord и стримов.</p></div>
-      <div class="card"><h3>Настройки на максимум</h3><p>Полифония, затухание, лимитер, размер сетки, акцентный неон, визуализатор.</p></div>
-      <div class="card"><h3>Бэкапы паков</h3><p>Экспорт/импорт всех звуков и настроек в один .json файл.</p></div>
+      <div class="card"><h3>Редактор пада</h3><p>Обрезка Start/End прямо на waveform, громкость 0–150%, скорость 0.5×–2.0× для каждого звука.</p></div>
+      <div class="card"><h3>Свои звуки и клавиши</h3><p>Перетащи файл в окно, назначь горячую клавишу, дублируй и скрывай пады. Экспорт/импорт пака — одним .json.</p></div>
+      <div class="card"><h3>Изменение голоса</h3><p>Выбор микрофона и живые эффекты: питч, эхо, реверб, дисторшн и готовые пресеты.</p></div>
+      <div class="card"><h3>Стрим в Discord и игры</h3><p>Вывод в VB-Cable (CABLE Input), тумблер «Дублировать звук в наушники» и шпаргалка из 3 шагов.</p></div>
     </section>
 
     <section class="steps">
       <h2>Как запустить на компьютере</h2>
       <ol>
-        <li>Склонируй репозиторий (кнопка «Code → Download ZIP» на GitHub) и распакуй архив.</li>
-        <li>Запусти файл <code>Launch NoxPad.bat</code> (нужен установленный Python).</li>
-        <li>Скрипт поднимет локальный сервер в фоне и откроет NoxPad как отдельное окно приложения (без адресной строки).</li>
+        <li>Скачай репозиторий (кнопка «Code → Download ZIP» на GitHub) и распакуй архив.</li>
+        <li>Запусти <code>Launch NoxPad.bat</code> — нужен Python 3 (<code>python</code> или <code>py</code>).</li>
+        <li>Скрипт поднимет сервер скрыто (в нём и живёт поиск звуков) и откроет NoxPad отдельным окном без адресной строки.</li>
+        <li>Если нет виртуального кабеля, лаунчер предложит поставить <code>VB-Cable</code> для стрима звуков в микрофон.</li>
       </ol>
-      <p class="note"><strong>Установка как приложение:</strong> на ПК — иконка «Установить» в правом верхнем углу или в Настройках; на телефоне — «Поделиться → На экран Домой». После установки NoxPad открывается в отдельном окне и работает 100% офлайн.</p>
-      <p class="note"><strong>Важно:</strong> ссылка <code>localhost</code> работает только на твоём компьютере. Чтобы друг открыл сайт, включи GitHub Pages (Settings → Pages → main / root).</p>
+      <p class="note"><strong>Установка как приложение:</strong> на ПК — «Установить» в приложении или в браузере; на телефоне — «Поделиться → На экран Домой». После установки NoxPad открывается в отдельном окне и работает 100% офлайн.</p>
+      <p class="note"><strong>GitHub Pages:</strong> включи Settings → Pages → main / (root) — сайт будет доступен по ссылке Pages, саундпад по <code>/noxpad/</code>. Сервера там нет, поэтому поиск идёт напрямую: Wikimedia отдаёт CORS сам, Myinstants — через публичный прокси.</p>
     </section>
 
     <div class="footer">
-      <span>NoxPad v2 • проект в репозитории vibe-</span>
+      <span>NoxPad v3.1 • проект в репозитории vibe-</span>
       <a href="./noxpad/">Перейти в саундпад →</a>
     </div>
   </div>
