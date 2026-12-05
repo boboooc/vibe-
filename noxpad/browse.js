@@ -1,4 +1,4 @@
-/* NoxPad sound browser — real search via local /search or Wikimedia/MyInstants. */
+/* NoxPad sound browser — real search: Tauri IPC / local /search / Wikimedia+MyInstants. */
 (function () {
   'use strict';
   const NP = window.NP;
@@ -6,7 +6,10 @@
 
   const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
-  const LOCAL = (location.protocol === 'http:' || location.protocol === 'https:') &&
+  const TAURI = (window.isTauri && window.isTauri() && window.__TAURI__) ? window.__TAURI__ : null;
+  const invoke = TAURI && TAURI.core ? TAURI.core.invoke : null;
+
+  const LOCAL = !invoke && (location.protocol === 'http:' || location.protocol === 'https:') &&
     (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
   const WM = 'https://commons.wikimedia.org/w/api.php';
   const MI = 'https://www.myinstants.com';
@@ -32,6 +35,7 @@
   let source = 'all';
   let started = false;
   let audioEl = null;
+  let objectUrl = null;
   let playingUrl = null;
 
   panel.innerHTML =
@@ -92,11 +96,19 @@
   /* ------------------------- helpers ------------------------- */
   function status(text) { statusEl.textContent = text || ''; }
 
+  function revokeUrl() {
+    if (objectUrl) {
+      try { URL.revokeObjectURL(objectUrl); } catch (e) { /* noop */ }
+      objectUrl = null;
+    }
+  }
+
   function stopAudio() {
     if (audioEl) {
       try { audioEl.pause(); } catch (e) { /* noop */ }
       audioEl = null;
     }
+    revokeUrl();
     playingUrl = null;
     grid.querySelectorAll('.res-card').forEach((c) => c.classList.remove('playing'));
     grid.querySelectorAll('.res-actions .btn').forEach((b) => {
@@ -158,8 +170,19 @@
       return true;
     });
   }
+  function base64ToBlob(b64, mime) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime || 'audio/mpeg' });
+  }
 
   /* --------------------------- search --------------------------- */
+  async function tauriSearch(text, src) {
+    const data = await invoke('search_sounds', { query: text, source: src });
+    return data && Array.isArray(data.results) ? data.results : [];
+  }
+
   async function localSearch(text, src, signal) {
     const res = await fetch('/search?q=' + encodeURIComponent(text) + '&source=' + encodeURIComponent(src), { signal });
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -268,17 +291,19 @@
     }
 
     skeletons();
-    status(LOCAL ? 'Ищу на сервере…' : 'Ищу на Wikimedia и Myinstants…');
+    status(invoke ? 'Ищу в NoxPad…' : LOCAL ? 'Ищу на сервере…' : 'Ищу на Wikimedia и Myinstants…');
 
     try {
-      const list = LOCAL
-        ? await localSearch(text, source, signal)
-        : await remoteSearch(text, source, signal);
+      const list = invoke
+        ? await tauriSearch(text, source)
+        : LOCAL
+          ? await localSearch(text, source, signal)
+          : await remoteSearch(text, source, signal);
       if (token !== reqToken) return;
       results = list;
       render();
       status(list.length
-        ? 'Найдено: ' + list.length + (LOCAL ? '' : ' · источник: ' + (source === 'all' ? 'все' : source))
+        ? 'Найдено: ' + list.length + (LOCAL || invoke ? '' : ' · источник: ' + (source === 'all' ? 'все' : source))
         : 'Ничего не найдено — попробуй другой запрос');
     } catch (e) {
       if (token !== reqToken || (e && e.name === 'AbortError')) return;
@@ -387,9 +412,33 @@
     });
   }
 
+  async function playViaTauri(entry, btn, card) {
+    const old = btn.textContent;
+    btn.textContent = '…';
+    try {
+      const blob = await download(entry);
+      const url = URL.createObjectURL(blob);
+      const a = new Audio(url);
+      a.volume = NP.settings.volume;
+      audioEl = a;
+      objectUrl = url;
+      playingUrl = entry.url;
+      card.classList.add('playing');
+      btn.textContent = '■ Stop';
+      a.addEventListener('ended', () => stopAudio());
+      await a.play();
+    } catch (e) {
+      revokeUrl();
+      btn.textContent = old;
+      NP.toast('Не удалось воспроизвести — попробуй другой звук');
+    }
+  }
+
   async function toggle(entry, btn, card) {
     if (playingUrl === entry.url) { stopAudio(); return; }
     stopAudio();
+    if (invoke) { await playViaTauri(entry, btn, card); return; }
+
     const old = btn.textContent;
     btn.textContent = '…';
     for (const url of candidates(entry)) {
@@ -409,6 +458,12 @@
 
   /* --------------------------- download ------------------------- */
   async function download(entry) {
+    if (invoke) {
+      const b64 = await invoke('fetch_audio_proxy', { url: entry.url });
+      if (!b64) throw new Error('empty');
+      return base64ToBlob(b64, entry.mime);
+    }
+
     const tries = candidates(entry).slice();
     if (!LOCAL) tries.push(PROXY + encodeURIComponent(entry.url));
     for (const url of tries) {
@@ -435,7 +490,9 @@
     } catch (e) {
       btn.textContent = old;
       btn.disabled = false;
-      NP.toast('Не удалось скачать. Включи интернет или запусти через Launch NoxPad.bat');
+      NP.toast(invoke
+        ? 'Не удалось скачать файл — попробуй другой'
+        : 'Не удалось скачать. Включи интернет или запусти через Launch NoxPad.bat');
     }
   }
 
