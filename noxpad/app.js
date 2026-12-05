@@ -2,6 +2,10 @@
  Грузит engine.js, затем app-extra.js, pad-editor.js, browse.js. */
 (function () {
  'use strict';
+
+ // Tauri (desktop) detection: модули используют его, чтобы отключить SW и звать нативный IPC.
+ window.isTauri = window.isTauri || function () { return Boolean(window.__TAURI_INTERNALS__); };
+
  function boot() {
   const A = window.NoxPadAudio;
   if (!A) return;
@@ -244,7 +248,7 @@
    editBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     if (window.NP && window.NP.openEditor) window.NP.openEditor(pad);
-    else toast('Редактор ещё загружается...');
+    else toast('Редактор ещё загружается…');
    });
    delBtn.addEventListener('click', async (e) => {
     e.stopPropagation();
@@ -445,6 +449,11 @@
    if (N && N.onTab) N.onTab(name);
   }
   async function registerSW() {
+   if (window.isTauri && window.isTauri()) {
+    // В Tauri файлы локальные, кэш SW только мешает обновлениям.
+    try { (await navigator.serviceWorker.getRegistrations()).forEach((r) => r.unregister()); } catch (e) { /* noop */ }
+    return;
+   }
    if (!('serviceWorker' in navigator)) return;
    try { await navigator.serviceWorker.register('./sw.js'); } catch (e) { console.warn(e); }
   }
@@ -510,6 +519,7 @@
    applySink: applySink,
    prepAudio: prepAudio,
    stopAll: stopAll,
+   playPad: playPad,
    stopViz: stopViz,
    DEFAULT_SETTINGS: DEFAULT_SETTINGS,
    TAGS: TAGS,
@@ -590,7 +600,7 @@
    window.addEventListener(evt, () => { try { A.ensure(); } catch (e) { /* noop */ } }, { passive: true });
   });
   /* load feature modules */
-  ['pads-data.js', 'app-extra.js', 'pad-editor.js', 'browse.js'].forEach((src) => {
+  ['pads-data.js', 'app-extra.js', 'pad-editor.js', 'browse.js', 'tauri-native.js'].forEach((src) => {
    const s = document.createElement('script');
    s.src = src;
    s.onload = () => {
