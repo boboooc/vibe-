@@ -1,0 +1,7 @@
+# Build artifacts
+/target
+/gen/schemas
+
+# OS / editor
+.DS_Store
+*.swp
